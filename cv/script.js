@@ -154,10 +154,10 @@ document.addEventListener('DOMContentLoaded', function() {
       year.textContent = `${publication.year}. `;
       publicationContent.appendChild(year);
 
-      const links = document.createElement('span');
-      links.classList.add('publication-links');
-      links.innerHTML = ` <a href="${publication.arxivLink}" target="_blank">[Paper Link]</a>.`;
-      publicationContent.appendChild(links);
+      // const links = document.createElement('span');
+      // links.classList.add('publication-links');
+      // links.innerHTML = ` <a href="${publication.arxivLink}" target="_blank">[Paper Link]</a>.`;
+      // publicationContent.appendChild(links);
 
       publicationDiv.appendChild(publicationContent);
 
