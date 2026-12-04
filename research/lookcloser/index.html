@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LookCloser jointly adapts spatial resolution and computational depth for efficient dense prediction, progressively recovering high-resolution features where they matter.">
+  <meta name="theme-color" content="#faf9f6">
+  <meta property="og:title" content="LookCloser: Adaptive Token Splitting in Depth and Resolution for Efficient Dense Prediction">
+  <meta property="og:description" content="Start coarse. Look closer where it matters. Adaptive dense prediction with around 40% of the computation.">
+  <meta property="og:image" content="assets/poster.webp">
+  <title>LookCloser — Efficient Dense Prediction</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QZT4G47E4M"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QZT4G47E4M');
+  </script>
+  <script defer src="data.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Main navigation"><a class="wordmark" href="#">LookCloser <span aria-hidden="true">🔍</span></a><div><a href="#method">Method</a><a href="#results">Results</a><a href="#visualizations">Visualizations</a><a href="#" aria-disabled="true" onclick="return false">Paper</a></div></nav>
+<main id="main">
+<header class="hero wrap">
+  <h1>LookCloser <span aria-hidden="true">🔍</span></h1>
+  <p class="paper-title">Adaptive Token Splitting in Depth and Resolution<br class="desktop-break"> for Efficient Dense Prediction</p>
+  <p class="authors"><span>Yu-Chu Yu<sup>1,2</sup></span><span>Xiangteng He<sup>1,2</sup></span><span>Leonid Sigal<sup>1,2,3</sup></span><span>Evan Shelhamer<sup>1,2,3</sup></span></p>
+  <p class="affiliations"><span><sup>1</sup> The University of British Columbia</span><span><sup>2</sup> Vector Institute</span><span><sup>3</sup> CIFAR AI Chairs</span></p>
+  <div class="resources"><a class="button" href="#" aria-disabled="true" onclick="return false">Read the paper</a><a class="text-link" href="#citation">BibTeX</a></div>
+  <figure class="hero-video">
+    <video id="teaser" controls muted loop playsinline preload="metadata" poster="assets/poster.webp" aria-label="Animation of LookCloser progressively splitting tokens at layers 3, 6, and 9"><source src="assets/lookcloser.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/lookcloser.mp4">Download the animation.</a></video>
+    <figcaption>Start coarse. <strong>Look closer where it matters.</strong><br>Recover finer features at intermediate layers, allocating both resolution and depth.</figcaption>
+  </figure>
+</header>
+<section class="summary band" id="abstract"><div class="reading">
+  <div class="section-heading"><h2>Abstract</h2></div>
+  <p>Dense prediction needs spatially discriminative features everywhere, but not every region needs the same computation. LookCloser starts from a low-resolution token grid and progressively adds high-resolution detail at intermediate layers, instead of processing every region at full resolution from the beginning.</p>
+  <p>A lightweight High-Res Adapter recovers finer features, while a Variance-Enhanced Reinforcement Learning Selector decides <strong>how many tokens</strong> and <strong>which locations</strong> to split at each stage. With around 40% of the computation, LookCloser retains 97–100% of full-compute performance across dense prediction and classification benchmarks.</p>
+</div></section>
+<section class="wrap section" id="paradigms">
+  <div class="section-heading"><h2>Reductive vs. Additive Computation</h2></div>
+  <div class="paradigm-copy">
+    <p>Token pruning is <strong>reductive</strong>: it starts at full resolution and discards tokens, losing their information and context. Adaptive patch sizes vary resolution but still process every token through the full network. In contrast, LookCloser is <strong>additive</strong>: it starts coarse and progressively adds high-resolution detail where and when needed, jointly adapting resolution and depth.</p>
+  </div>
+  <figure><a href="assets/figure-1.webp" target="_blank" rel="noopener" aria-label="Open Figure 1: Paradigms for adaptive dense prediction"><img src="assets/figure-1.webp" width="590" height="655" alt="Figure 1 from the paper: token pruning, adaptive patch sizes, and LookCloser’s additive token splitting." loading="lazy"></a></figure>
+</section>
+<section class="wrap section" id="method">
+  <div class="section-heading"><h2>Adaptive resolution meets adaptive depth</h2></div>
+  <p class="section-intro">LookCloser blocks at L3, L6, and L9 progressively transform a coarse grid into mixed-resolution features.</p>
+  <figure><a href="assets/method.webp" target="_blank" rel="noopener" aria-label="Open full-resolution method diagram"><img src="assets/method.webp" alt="LookCloser pipeline and block: variance prediction, count and location heads, HR patch cross-attention, and token updates." width="1587" height="1073" loading="lazy"></a></figure>
+  <div class="method-points">
+    <article><span class="stage blue">01</span><h3>Decide how much and where</h3><p>A predicted variance prior emphasizes regions with complex features. An ordinal count head and a location head jointly allocate the available budget across stages and positions.</p></article>
+    <article><span class="stage green">02</span><h3>Recover high-resolution detail</h3><p>Selected high-resolution patch embeddings query the current active features through cross-attention. The adapter produces four child features, replacing one coarse token.</p></article>
+    <article><span class="stage purple">03</span><h3>Learn from final feature quality</h3><p>GRPO trains the selector using final reconstruction quality. Mutual-information maximization encourages image-specific count predictions, while alternating student updates learn to reconstruct the teacher’s dense features.</p></article>
+  </div>
+</section>
+<section class="band section" id="results"><div class="wrap">
+  <div class="section-heading"><h2>Main results</h2></div>
+  <div class="dataset-tabs" role="tablist" aria-label="Results dataset"></div>
+  <div class="paper-carousel" aria-roledescription="carousel" aria-label="Paper result tables">
+    <button class="carousel-arrow previous" type="button" aria-label="Previous table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div class="carousel-window" id="result-panel" role="tabpanel" tabindex="0"><div class="carousel-track"></div></div>
+    <button class="carousel-arrow next" type="button" aria-label="Next table"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <p class="carousel-status" aria-live="polite" aria-atomic="true"></p>
+  
+</div></section>
+<section class="wrap section" id="visualizations"><div class="section-heading"><h2>One representation, multiple dense tasks</h2></div>
+<p class="section-intro">Examples from Figure 5 of the paper. LookCloser allocates detail to visually complex regions and produces predictions closely matching the full-compute teacher. Open the figure to inspect boundaries and fine details.</p>
+  <figure class="wide-figure"><a href="assets/qualitative.webp" target="_blank" rel="noopener" aria-label="Open full-resolution qualitative comparison"><img src="assets/qualitative.webp" width="1703" height="832" alt="Qualitative comparisons on ADE20K, Cityscapes, NYUv2 and COCO, showing input images, selected tokens, LookCloser and baseline predictions, and ground truth." loading="lazy"></a></figure>
+</section>
+<section class="wrap section" id="analysis">
+<div class="section-heading"><h2>Analysis</h2></div>
+<div class="analysis-list">
+<article class="analysis-item">
+<h3>Accuracy–throughput trade-off</h3>
+<p>On ADE20K, the efficient baselines lie below the curve traced by our variants. LookCloser offers a better accuracy–throughput trade-off across compute budgets.</p>
+<figure><a href="assets/figure-3.webp" target="_blank" rel="noopener"><img src="assets/figure-3.webp" alt="Figure 3: Accuracy–throughput trade-off. Original paper screenshot, including its caption." loading="lazy"></a></figure>
+</article>
+<article class="analysis-item">
+<h3>Selection strategy</h3>
+<p>We keep the same token-splitting mechanism and compare random, entropy, and variance selection at similar compute costs. Variance outperforms entropy (49.1 vs. 48.5 mIoU), supporting feature-space complexity as a useful splitting indicator. Our RL selector further improves to 49.5 mIoU by learning both how many tokens and where to split.</p>
+<figure><a href="assets/table-6.webp" target="_blank" rel="noopener"><img src="assets/table-6.webp" alt="Table 6: Selection strategy. Original paper screenshot, including its caption." loading="lazy"></a></figure>
+</article>
+<article class="analysis-item">
+<h3>Ablation of the RL selector</h3>
+<p>Starting from plain RL, we progressively add the ordinal head, variance prior, and mutual-information maximization. Count entropy rises from 1.00 to 2.79, and the number of distinct configurations increases from 13 to 32, while mIoU is maintained. These components enable more diverse, image-specific computation allocation.</p>
+<figure><a href="assets/table-7.webp" target="_blank" rel="noopener"><img src="assets/table-7.webp" alt="Table 7: Ablation of the RL selector. Original paper screenshot, including its caption." loading="lazy"></a></figure>
+</article>
+<article class="analysis-item">
+<h3>Image-specific computation allocation</h3>
+<p>Plain RL assigns 74.1% of the 2,000 validation images to a single configuration. With our selector, the most common configuration covers only 13.5%, with predictions spread over 32 configurations.</p>
+<figure><a href="assets/figure-4.webp" target="_blank" rel="noopener"><img src="assets/figure-4.webp" alt="Figure 4: Image-specific computation allocation. Original paper screenshot, including its caption." loading="lazy"></a></figure>
+</article>
+<article class="analysis-item">
+<h3>HR Adapter feature reconstruction</h3>
+<p>We bypass the selector and fully split all low-resolution tokens at L3, L6, or L9. These variants retain 99.6%, 98.6%, and 97.3% of the teacher’s mIoU, showing that the HR Adapter reconstructs high-resolution features from intermediate low-resolution features. Our adaptive high-budget variant achieves performance comparable to full splitting at L3 with about 40% less computation.</p>
+<figure><a href="assets/table-8.webp" target="_blank" rel="noopener"><img src="assets/table-8.webp" alt="Table 8: HR Adapter feature reconstruction. Original paper screenshot, including its caption." loading="lazy"></a></figure>
+</article>
+<article class="analysis-item">
+<h3>Scaling to a larger backbone</h3>
+<p>We insert LookCloser blocks at layers 6, 12, and 18 of DINOv3 ViT-L. LookCloser achieves 54.3 mIoU with 40.0% of the full-resolution computation, retaining 99.1% of its performance and using less compute than the efficient baselines.</p>
+<figure><a href="assets/table-9.webp" target="_blank" rel="noopener"><img src="assets/table-9.webp" alt="Table 9: Scaling to a larger backbone. Original paper screenshot, including its caption." loading="lazy"></a></figure>
+</article>
+</div></section>
+<section class="band section" id="citation"><div class="reading"><div class="citation-heading"><h2>Citation</h2><button class="button secondary" id="copy-citation" type="button">Copy BibTeX</button></div><pre><code id="bibtex">@misc{yu2026lookcloser,
+  title = {LookCloser: Adaptive Token Splitting in Depth and Resolution
+           for Efficient Dense Prediction},
+  author = {Yu, Yu-Chu and He, Xiangteng and Sigal, Leonid and Shelhamer, Evan},
+  year = {2026},
+  note = {Manuscript}
+}</code></pre><p id="copy-status" class="fineprint" role="status" aria-live="polite"></p></div></section>
+</main><footer class="wrap"><span>LookCloser</span><a href="#" aria-disabled="true" onclick="return false">Paper & supplementary material</a><a href="#">Back to top</a></footer>
+</body></html>
